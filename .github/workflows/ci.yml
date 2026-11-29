@@ -1,4 +1,4 @@
-name: Java build
+name: Java build and client contracts
 
 on:
   push:
@@ -21,5 +21,11 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Compile application and test sources
-        run: mvn --batch-mode --no-transfer-progress clean test-compile
+      - name: Run local HTTP client contract tests
+        run: mvn --batch-mode --no-transfer-progress clean test -Dtest=UserApiClientContractTests
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contract-test-results
+          path: target/surefire-reports

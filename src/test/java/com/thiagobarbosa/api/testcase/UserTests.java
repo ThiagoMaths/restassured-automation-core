@@ -6,6 +6,7 @@ import com.thiagobarbosa.api.utils.FakerUtil;
 import io.restassured.response.Response;
 import org.testng.Assert;
 import org.testng.annotations.*;
+import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 
 public class UserTests {
 
@@ -22,9 +23,13 @@ public class UserTests {
 
     @BeforeMethod
     public void setup() {
+        userId = 0;
         testUser = FakerUtil.generateUsers();
         Response response = userClient.createUser(testUser);
+        response.then().statusCode(201);
         userId = response.jsonPath().getInt("id");
+        Assert.assertTrue(userId > 0, "Created user must have a positive ID");
+        response.then().body(matchesJsonSchemaInClasspath("schemas/user.schema.json"));
     }
 
     @Test
@@ -32,6 +37,7 @@ public class UserTests {
          response =  userClient.getUser(userId);
 
         Assert.assertEquals(response.statusCode(), 200);
+        response.then().body(matchesJsonSchemaInClasspath("schemas/user.schema.json"));
         Assert.assertEquals(response.jsonPath().getString("email"), testUser.getEmail());
 
     }
@@ -42,6 +48,7 @@ public class UserTests {
 
         response = userClient.updateUser(userId, updateUser);
         Assert.assertEquals(response.statusCode(), 200);
+        response.then().body(matchesJsonSchemaInClasspath("schemas/user.schema.json"));
         Assert.assertEquals(response.jsonPath().getString("name"), updateUser.getName());
     }
 
@@ -60,10 +67,11 @@ public class UserTests {
 
     }
 
-    @AfterMethod
+    @AfterMethod(alwaysRun = true)
     public void teardown() {
         if (userId > 0){
             userClient.deleteUser(userId);
+            userId = 0;
         }
     }
 
