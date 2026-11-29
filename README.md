@@ -1,59 +1,105 @@
 # REST Assured Automation Core
 
-Java API test automation project with REST Assured and TestNG. The suite exercises user creation, retrieval, update and deletion against an external REST API.
+[![Java build and client contracts](https://github.com/ThiagoMaths/restassured-automation-core/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/ThiagoMaths/restassured-automation-core/actions/workflows/ci.yml)
 
-## Stack and structure
+Projeto de automação de testes de APIs REST em **Java**, com **REST Assured** e **TestNG**. Organiza modelos, geração de dados, configuração de requisições, cliente HTTP e cenários de teste em responsabilidades separadas.
 
-- Java 21, Maven, REST Assured and TestNG.
-- Jackson and Lombok for the user model; JavaFaker for test data.
-- `src/main/java/.../models`: request and response model.
-- `src/main/java/.../utils`: test data generation.
-- `src/test/java/.../base`: configuration and request specification.
-- `src/test/java/.../services`: HTTP operations.
-- `src/test/java/.../testcase`: assertions and test lifecycle.
+O projeto testa operações de usuários em uma API externa. Também possui uma suíte isolada que exercita o cliente HTTP com um servidor local, sem token real e sem depender da disponibilidade de um serviço externo.
 
-## Run locally
+## Tecnologias
 
-Install JDK 21 and Maven. From the repository root:
+- Java 21 e Maven.
+- REST Assured para requisições e validações HTTP.
+- TestNG para execução e ciclo de vida dos testes.
+- Jackson e Lombok para o modelo de usuário.
+- JavaFaker para geração de dados.
+- JSON Schema Validator para validar a estrutura das respostas.
+- GitHub Actions para integração contínua.
 
-1. Copy `src/test/resources/config.example.properties` to `src/test/resources/config.properties`.
-2. Set `base.url` to your compatible test API and `api.token` to its complete Authorization header value, including the scheme when required.
-3. Run:
+## Organização
 
-```shell
-mvn clean test
+```text
+src/
+├── main/java/com/thiagobarbosa/api/
+│   ├── models/User.java
+│   └── utils/FakerUtil.java
+└── test/
+    ├── java/com/thiagobarbosa/api/
+    │   ├── base/ConfigManager.java
+    │   ├── base/SpecsBuilder.java
+    │   ├── services/UserApiClient.java
+    │   └── testcase/
+    │       ├── UserApiClientContractTests.java
+    │       └── UserTests.java
+    └── resources/
+        ├── config.example.properties
+        └── schemas/user.schema.json
 ```
 
-The API must expose `/users` with POST, GET, PUT and DELETE operations. Tests create and delete data: use an authorized test environment. `config.properties` is ignored by Git; never commit a real token.
+`UserApiClient` centraliza POST, GET, PUT e DELETE em `/users`. Seu construtor aceita uma especificação de requisição, permitindo usar a API configurada ou um ambiente isolado.
 
-TestNG results are written to `target/surefire-reports`. User response schemas are validated for creation, retrieval and update. Allure report generation is not yet configured.
+## Executar sem credenciais
 
-## Continuous integration
-
-GitHub Actions runs eight HTTP client contract tests on pushes and pull requests to `master`. A local JDK HTTP server verifies requests and supplies example responses, so no external credentials are required. These checks cover CRUD requests, authorization forwarding, 401/404/422 handling and JSON schema validation. They do not execute or certify the live API. Results are uploaded as an artifact.
-
-## Covered scenarios
-
-- Create a fresh user before each test.
-- Read a user and verify the returned email.
-- Update a user and verify the returned name.
-- Delete a user and verify subsequent retrieval returns 404.
-- Attempt cleanup after each test.
-
-## November 2026 evolution
-
-Run the isolated client contract suite without credentials:
+Pré-requisitos: JDK 21 e Maven disponíveis no terminal.
 
 ```shell
+git clone https://github.com/ThiagoMaths/restassured-automation-core.git
+cd restassured-automation-core
 mvn clean test -Dtest=UserApiClientContractTests
 ```
 
-To execute only the live CRUD suite after configuring a test environment:
+Os **oito testes locais** verificam:
+
+1. Serialização do POST e schema da resposta de criação.
+2. Consulta por ID e schema de usuário.
+3. Método, caminho e corpo da atualização.
+4. Exclusão com resposta 204 sem conteúdo.
+5. Preservação da resposta 404.
+6. Preservação da resposta 401.
+7. Preservação de erros de validação 422.
+8. Rejeição de uma resposta sem os campos obrigatórios do schema.
+
+Também são verificadas as rotas HTTP e o envio do cabeçalho Authorization nos cenários aplicáveis. As respostas desse servidor são exemplos controlados: esses testes verificam o comportamento do cliente, sem comprovar as regras de uma API real.
+
+## Executar contra uma API de teste
+
+Copie `src/test/resources/config.example.properties` para `src/test/resources/config.properties` e preencha:
+
+```properties
+base.url=https://your-test-api.example/api
+api.token=Bearer REPLACE_WITH_YOUR_TEST_TOKEN
+```
+
+Os valores acima são exemplos. Use uma API de teste compatível com `/users`, os campos `id`, `name`, `email`, `gender` e `status`, e os códigos de resposta esperados pela suíte. O valor de `api.token` deve ser o conteúdo completo do cabeçalho Authorization, incluindo o esquema exigido pela API.
 
 ```shell
 mvn clean test -Dtest=UserTests
 ```
 
-Configuration precedence is JVM property (`base.url`, `api.token`), then environment variable (`API_BASE_URL`, `API_TOKEN`), then `config.properties`. Keep tokens in local configuration or your CI secret store. The token must contain the complete Authorization header value expected by the API.
+Essa suíte cria um usuário antes de cada teste, valida consulta e atualização, confirma exclusão seguida de 404 e tenta remover os dados ao final, inclusive após falhas. As respostas de criação, consulta e atualização passam pelo schema JSON.
 
-The API client also accepts a `RequestSpecification` constructor argument for isolated environments. See [CHANGELOG.md](CHANGELOG.md) for the unreleased November 2026 changes.
+A execução cria e exclui dados: use um ambiente de teste autorizado. `config.properties` está no `.gitignore`; não publique tokens.
+
+### Fontes de configuração
+
+A precedência é:
+
+| Configuração | Propriedade da JVM | Variável de ambiente | Arquivo local |
+| --- | --- | --- | --- |
+| URL da API | `base.url` | `API_BASE_URL` | `base.url` |
+| Authorization | `api.token` | `API_TOKEN` | `api.token` |
+
+A propriedade da JVM prevalece sobre a variável de ambiente, que prevalece sobre `config.properties`. Prefira variáveis protegidas ou arquivo local para o token.
+
+`mvn clean test` executa as duas classes e, por isso, exige a configuração da API externa. Para trabalhar sem credenciais, selecione `UserApiClientContractTests`.
+
+## CI e resultados
+
+O workflow `.github/workflows/ci.yml` executa os oito testes locais em pushes e pull requests para `master`, com Java 21. Também permite execução manual. Os relatórios do TestNG ficam em `target/surefire-reports` e são disponibilizados como artefato no GitHub Actions.
+
+O CI não executa a API externa e não faz deploy. A dependência do Allure está presente no Maven, mas a geração de relatórios Allure ainda não está configurada.
+
+## Evolução de novembro de 2026
+
+A atualização adiciona testes HTTP isolados, cenários de erro, schema reutilizável, configuração por ambiente e execução automática no GitHub. O histórico das alterações está em [CHANGELOG.md](CHANGELOG.md).
+
