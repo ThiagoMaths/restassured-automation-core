@@ -1,0 +1,31 @@
+name: Java build and client contracts
+
+on:
+  push:
+    branches: [master, improve/java-build-and-docs]
+  pull_request:
+    branches: [master, improve/java-build-and-docs]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Run local HTTP client contract tests
+        run: mvn --batch-mode --no-transfer-progress clean test -Dtest=UserApiClientContractTests
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contract-test-results
+          path: target/surefire-reports
