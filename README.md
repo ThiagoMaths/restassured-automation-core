@@ -63,7 +63,7 @@ Também são verificadas as rotas HTTP e o envio do cabeçalho Authorization nos
 
 ## Executar contra uma API de teste
 
-Copie `src/test/resources/config.example.properties` para `src/test/resources/config.properties` e preencha:
+Configure as variáveis `API_BASE_URL` e `API_TOKEN` no ambiente antes da execução. O arquivo `config.example.properties` mostra os nomes e o formato das propriedades:
 
 ```properties
 base.url=https://your-test-api.example/api
@@ -78,7 +78,7 @@ mvn clean test -Dtest=UserTests
 
 Essa suíte cria um usuário antes de cada teste, valida consulta e atualização, confirma exclusão seguida de 404 e tenta remover os dados ao final, inclusive após falhas. As respostas de criação, consulta e atualização passam pelo schema JSON.
 
-A execução cria e exclui dados: use um ambiente de teste autorizado. `config.properties` está no `.gitignore`; não publique tokens.
+A execução cria e exclui dados: use um ambiente de teste autorizado. O arquivo `config.properties` já estava versionado, portanto o `.gitignore` não o protege. A versão publicada agora contém apenas comentários: mantenha as credenciais em variáveis de ambiente e não as grave nesse arquivo. Qualquer token anteriormente publicado deve ser revogado, pois continua acessível no histórico.
 
 ### Fontes de configuração
 
@@ -102,3 +102,7 @@ O CI não executa a API externa e não faz deploy. A dependência do Allure est�
 ## Evolução de novembro de 2026
 
 A atualização adiciona testes HTTP isolados, cenários de erro, schema reutilizável, configuração por ambiente e execução automática no GitHub. O histórico das alterações está em [CHANGELOG.md](CHANGELOG.md).
+
+
+Validação em 29/11/2026: oito testes HTTP isolados e os três cenários CRUD contra a API configurada passaram. O resultado da API externa corresponde à execução desse dia e não garante disponibilidade futura.
+
