@@ -1,6 +1,6 @@
 # REST Assured Automation Core
 
-[![Java build and client contracts](https://github.com/ThiagoMaths/restassured-automation-core/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/ThiagoMaths/restassured-automation-core/actions/workflows/ci.yml)
+[![Java build and client contracts](https://github.com/ThiagoMaths/restassured-automation-core/actions/workflows/ci.yml/badge.svg?branch=improve%2Fjava-build-and-docs)](https://github.com/ThiagoMaths/restassured-automation-core/actions/workflows/ci.yml)
 
 Projeto de automação de testes de APIs REST em **Java**, com **REST Assured** e **TestNG**. Organiza modelos, geração de dados, configuração de requisições, cliente HTTP e cenários de teste em responsabilidades separadas.
 
@@ -95,11 +95,10 @@ A propriedade da JVM prevalece sobre a variável de ambiente, que prevalece sobr
 
 ## CI e resultados
 
-O workflow `.github/workflows/ci.yml` executa os oito testes locais em pushes e pull requests para `master`, com Java 21. Também permite execução manual. Os relatórios do TestNG ficam em `target/surefire-reports` e são disponibilizados como artefato no GitHub Actions.
+O workflow `.github/workflows/ci.yml` executa os oito testes locais em pushes e pull requests para `master` e `improve/java-build-and-docs` (branch principal), com Java 21. Também permite execução manual. Os relatórios do TestNG ficam em `target/surefire-reports` e são disponibilizados como artefato no GitHub Actions.
 
 O CI não executa a API externa e não faz deploy. A dependência do Allure está presente no Maven, mas a geração de relatórios Allure ainda não está configurada.
 
 ## Evolução de novembro de 2026
 
 A atualização adiciona testes HTTP isolados, cenários de erro, schema reutilizável, configuração por ambiente e execução automática no GitHub. O histórico das alterações está em [CHANGELOG.md](CHANGELOG.md).
-

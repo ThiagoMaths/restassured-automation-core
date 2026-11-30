@@ -2,9 +2,9 @@ name: Java build and client contracts
 
 on:
   push:
-    branches: [master]
+    branches: [master, improve/java-build-and-docs]
   pull_request:
-    branches: [master]
+    branches: [master, improve/java-build-and-docs]
   workflow_dispatch:
 
 permissions:
