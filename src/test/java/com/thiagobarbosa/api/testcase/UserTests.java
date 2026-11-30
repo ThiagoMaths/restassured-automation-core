@@ -70,10 +70,13 @@ public class UserTests {
     @AfterMethod(alwaysRun = true)
     public void teardown() {
         if (userId > 0){
-            userClient.deleteUser(userId);
+            int cleanupStatus = userClient.deleteUser(userId).statusCode();
+            Assert.assertTrue(cleanupStatus == 204 || cleanupStatus == 404,
+                    "Cleanup must delete the user or confirm it is already absent; HTTP " + cleanupStatus);
             userId = 0;
         }
     }
 
 
 }
+
